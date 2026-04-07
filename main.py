@@ -1,53 +1,39 @@
+import pandas as pd
 import os
-import pyodbc
-from dotenv import load_dotenv
+from database import get_engines
+from transform import get_extract_query, transform_data
 
-load_dotenv()
-
-def connect_sql_server():
-    server = os.getenv('DB_SERVER')
-    database = os.getenv('DB_NAME')
-    driver = os.getenv('DB_DRIVER')
-
-    conn_str = (
-        f"DRIVER={driver};"
-        f"SERVER={server};"
-        f"DATABASE={database};"
-        f"Trusted_Connection=yes;"
-        f"Encrypt=yes;"
-        f"TrustServerCertificate=yes;"
-    )
-
-    # A sua query exata apontando para a LossMaster
-    query = """
-    SELECT TOP (5) 
-        [PlantCode], [ProductionDate], [DurationLoss], 
-        [ReasonDescription], [ClassificationDescription], [TimeStamp]
-    FROM [KMR_OPSDATA].[dbo].[LossMaster]
-    """
-
+def run_etl():
     try:
-        print(f"Conectando ao banco {database}...")
-        with pyodbc.connect(conn_str) as conn:
-            cursor = conn.cursor()
-            print("Conexão bem-sucedida! Executando busca na LossMaster...\n")
-            
-            cursor.execute(query)
-            rows = cursor.fetchall()
+        engine_origin, engine_dest = get_engines()
+        query = get_extract_query()
+        dest_table = os.getenv('DEST_TABLE')
 
-            if not rows:
-                print("A tabela LossMaster existe, mas não retornou dados para os critérios selecionados.")
-            else:
-                # Imprime um cabeçalho simples para teste
-                print(f"{'Plant':<10} | {'Date':<12} | {'Duration':<10} | {'Reason'}")
-                print("-" * 70)
-                
-                for row in rows:
-                    # Imprimindo apenas as primeiras colunas para não poluir o terminal
-                    print(f"{str(row[0]):<10} | {str(row[1]):<12} | {str(row[2]):<10} | {str(row[3])}")
+        print(f"--- Extraindo de {os.getenv('ORIGIN_DB')} (DB02) ---")
+        
+        # Lendo dados
+        chunks = pd.read_sql(query, engine_origin, chunksize=5000)
+        
+        total_rows = 0
+        for i, df in enumerate(chunks):
+            print(f"Transferindo bloco {i+1}...")
             
+            df_cleaned = transform_data(df)
+            
+            # Usamos append porque a tabela já existe e as colunas agora batem
+            df_cleaned.to_sql(
+                dest_table, 
+                engine_dest, 
+                if_exists='append', 
+                index=False
+            )
+            
+            total_rows += len(df_cleaned)
+
+        print(f"--- SUCESSO! {total_rows} linhas inseridas em {dest_table} ---")
+
     except Exception as e:
-        print(f"Erro ao executar a query: {e}")
+        print(f"!!! Erro no ETL: {e}")
 
 if __name__ == "__main__":
-    connect_sql_server()
+    run_etl()
