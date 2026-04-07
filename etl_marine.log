@@ -1,0 +1,18 @@
+2026-04-07 22:17:08 - INFO - --- INICIANDO EXECUÇÃO DO PROCESSO ETL ---
+2026-04-07 22:17:16 - INFO - Sincronizando: Último ID no destino é 2558588
+2026-04-07 22:17:31 - INFO - O banco de destino já está atualizado. Nenhuma linha nova encontrada.
+2026-04-07 22:17:31 - INFO - --- FIM DA EXECUÇÃO ---
+2026-04-07 22:42:05 - INFO - --- INICIANDO EXECUÇÃO DO PROCESSO ETL ---
+2026-04-07 22:42:10 - INFO - Sincronizando: Último ID no destino é 2558588
+2026-04-07 22:48:09 - INFO - O banco de destino já está atualizado. Nenhuma linha nova encontrada.
+2026-04-07 22:48:09 - INFO - --- FIM DA EXECUÇÃO ---
+2026-04-07 22:57:36 - INFO - --- INICIANDO EXECUÇÃO DO PROCESSO ETL ---
+2026-04-07 22:57:39 - INFO - Sincronizando: Último ID no destino é 0
+2026-04-07 23:04:02 - INFO - Bloco 1: 1000 novas linhas inseridas.
+2026-04-07 23:04:04 - INFO - Bloco 2: 1000 novas linhas inseridas.
+2026-04-07 23:04:08 - INFO - Bloco 3: 1000 novas linhas inseridas.
+2026-04-07 23:04:09 - INFO - Bloco 4: 1000 novas linhas inseridas.
+2026-04-07 23:04:12 - INFO - Bloco 5: 1000 novas linhas inseridas.
+2026-04-07 23:04:13 - INFO - Bloco 6: 581 novas linhas inseridas.
+2026-04-07 23:04:13 - INFO - SUCESSO! 5581 linhas adicionadas hoje.
+2026-04-07 23:04:13 - INFO - --- FIM DA EXECUÇÃO ---

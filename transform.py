@@ -1,17 +1,17 @@
-def get_extract_query():
-    return """
-    DECLARE @StartDate DATE = '2026-04-04', @EndDate DATE = GETDATE();
-
+def get_extract_query(last_id):
+    # Usamos o last_id diretamente no WHERE. 
+    # Se last_id for 0, ele traz tudo desde 2024.
+    return f"""
     SELECT 
         Circuit = PlantDescription, 
         EventID, 
         PlantID, 
         Plant = PlantTypeDescription,
         PlantGroup = PlantGroupDescription, 
-        [Date] = ProductionDate,             -- Ajustado para bater com o destino
+        [Date] = ProductionDate, 
         Shift = ShiftDescription, 
-        StartTime = EventStart,           -- Ajustado para bater com o destino
-        EndTime = EventEnd,               -- Ajustado para bater com o destino
+        StartTime = EventStart, 
+        EndTime = EventEnd,
         Duration = EventDuration / 60.0,
         [Description] = CASE 
             WHEN CodeGroup = 'WEATHER' AND ClassificationCode <> 'OS' 
@@ -40,10 +40,11 @@ def get_extract_query():
             WHEN LEN(EquipmentCode) = 0 THEN ' ' ELSE EquipmentDescription END,
         ClassificationCode = ClassificationCode, 
         Classification = ClassificationDescription
-    FROM dbo.EventsMaster(@StartDate, @EndDate, '55,54', '', '', '')
-    WHERE PlantImpact <> 0
+    FROM dbo.EventsMaster('2025-04-04', GETDATE(), '55,54', '', '', '')
+    WHERE PlantImpact <> 0 AND EventID > {last_id}
+    ORDER BY EventID ASC
     """
 
 def transform_data(df):
-    # Garante que não há colunas extras que não existem no destino
+    # Função mantida para evitar erro de import no main.py
     return df
